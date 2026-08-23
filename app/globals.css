@@ -1,0 +1,264 @@
+@import 'tailwindcss';
+
+:root {
+  --background: #f5f7fb;
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+.team-button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.08);
+  padding: 8px 10px;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.team-button:hover,
+.team-button.is-active {
+  border-color: rgb(255 255 255 / 0.58);
+  background: rgb(255 255 255 / 0.18);
+}
+
+.team-button:active {
+  transform: translateY(1px);
+}
+
+.team-dot {
+  height: 18px;
+  width: 18px;
+  flex: 0 0 auto;
+  border: 2px solid;
+  border-radius: 50%;
+}
+
+.metric {
+  min-width: 0;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.11);
+  padding: 12px;
+}
+
+.metric.quiet {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+}
+
+.metric span {
+  display: block;
+  color: rgb(226 232 240 / 0.82);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.metric.quiet span {
+  color: #64748b;
+}
+
+.metric strong {
+  display: block;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  font-size: clamp(18px, 4vw, 26px);
+  font-weight: 950;
+  line-height: 1;
+}
+
+.fixture-list {
+  display: grid;
+  max-height: 760px;
+  gap: 10px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.fixture-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  background: white;
+  padding: 13px;
+  box-shadow: 0 10px 25px rgb(15 23 42 / 0.04);
+}
+
+.fixture-meta {
+  min-width: 0;
+}
+
+.fixture-meta span {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.fixture-meta strong {
+  display: block;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+
+.result-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 42px);
+  gap: 6px;
+}
+
+.result-switch button {
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 950;
+}
+
+.result-switch button:hover,
+.result-switch button.picked {
+  border-color: #0f172a;
+  background: #0f172a;
+  color: white;
+}
+
+.panel {
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  background: white;
+  padding: 18px;
+  box-shadow: 0 18px 42px rgb(15 23 42 / 0.07);
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 44px;
+  border: 1px solid #0f172a;
+  border-radius: 8px;
+  background: #0f172a;
+  padding: 0 14px;
+  color: white;
+  font-weight: 900;
+}
+
+.primary-button.alt {
+  border-color: #16a34a;
+  background: #16a34a;
+}
+
+.secondary-button {
+  border-color: #cbd5e1;
+  background: white;
+  color: #0f172a;
+}
+
+.primary-button:hover,
+.secondary-button:hover {
+  filter: brightness(0.96);
+}
+
+.table-panel {
+  overflow: hidden;
+}
+
+.table-list {
+  display: grid;
+  gap: 5px;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: 28px 16px minmax(0, 1fr) 78px 38px;
+  gap: 8px;
+  align-items: center;
+  border-radius: 7px;
+  padding: 8px 7px;
+  font-size: 13px;
+}
+
+.table-row.selected {
+  background: #dbeafe;
+}
+
+.rank,
+.record {
+  color: #64748b;
+  font-weight: 800;
+}
+
+.club-mark {
+  height: 14px;
+  width: 14px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+
+.club-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 850;
+}
+
+.record,
+.table-row strong {
+  text-align: right;
+}
+
+.source-note {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .fixture-row {
+    grid-template-columns: 1fr;
+  }
+
+  .result-switch {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .table-row {
+    grid-template-columns: 24px 14px minmax(0, 1fr) 62px 32px;
+    gap: 6px;
+    font-size: 12px;
+  }
+}
