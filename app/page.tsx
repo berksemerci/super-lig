@@ -1,11 +1,27 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Banknote,
+  Download,
+  HomeIcon,
+  MapPin,
+  PlaneTakeoff,
+  RotateCcw,
+  Share2,
+  ShieldCheck,
+  Trophy,
+  UsersRound,
+} from 'lucide-react';
 
 type Team = {
   id: string;
   name: string;
   shortName: string;
+  city: string;
+  stadium: string;
   marketValue: number;
   squadSize: number;
   color: string;
@@ -19,6 +35,7 @@ type Fixture = {
 };
 
 type Choice = 'win' | 'draw' | 'loss';
+type Phase = 'select' | 'fixtures' | 'simulating' | 'table';
 
 type Row = {
   team: Team;
@@ -33,24 +50,24 @@ type Row = {
 };
 
 const teams: Team[] = [
-  { id: 'galatasaray', name: 'Galatasaray SK', shortName: 'GS', marketValue: 299.5, squadSize: 33, color: '#f97316', accent: '#991b1b' },
-  { id: 'fenerbahce', name: 'Fenerbahçe SK', shortName: 'FB', marketValue: 278.45, squadSize: 44, color: '#facc15', accent: '#1d4ed8' },
-  { id: 'besiktas', name: 'Beşiktaş JK', shortName: 'BJK', marketValue: 182.85, squadSize: 35, color: '#111827', accent: '#e5e7eb' },
-  { id: 'trabzonspor', name: 'Trabzonspor', shortName: 'TS', marketValue: 153, squadSize: 39, color: '#7f1d1d', accent: '#38bdf8' },
-  { id: 'basaksehir', name: 'İstanbul Başakşehir FK', shortName: 'IBFK', marketValue: 71.48, squadSize: 45, color: '#f97316', accent: '#1e40af' },
-  { id: 'goztepe', name: 'Göztepe', shortName: 'GÖZ', marketValue: 66.1, squadSize: 28, color: '#ef4444', accent: '#facc15' },
-  { id: 'samsunspor', name: 'Samsunspor', shortName: 'SAM', marketValue: 56.75, squadSize: 38, color: '#dc2626', accent: '#ffffff' },
-  { id: 'rizespor', name: 'Çaykur Rizespor', shortName: 'RİZ', marketValue: 42.25, squadSize: 30, color: '#16a34a', accent: '#1d4ed8' },
-  { id: 'alanyaspor', name: 'Corendon Alanyaspor', shortName: 'ALA', marketValue: 33.28, squadSize: 29, color: '#f97316', accent: '#16a34a' },
-  { id: 'konyaspor', name: 'Konyaspor', shortName: 'KON', marketValue: 28.6, squadSize: 25, color: '#15803d', accent: '#ffffff' },
-  { id: 'kasimpasa', name: 'Kasımpaşa', shortName: 'KAS', marketValue: 23.3, squadSize: 36, color: '#2563eb', accent: '#ffffff' },
-  { id: 'kocaelispor', name: 'Kocaelispor', shortName: 'KOC', marketValue: 19.83, squadSize: 28, color: '#16a34a', accent: '#111827' },
-  { id: 'gaziantep', name: 'Gaziantep FK', shortName: 'GFK', marketValue: 17.98, squadSize: 23, color: '#dc2626', accent: '#111827' },
-  { id: 'corum', name: 'Çorum FK', shortName: 'ÇOR', marketValue: 16.53, squadSize: 33, color: '#dc2626', accent: '#111827' },
-  { id: 'genclerbirligi', name: 'Gençlerbirliği SK', shortName: 'GEN', marketValue: 14, squadSize: 23, color: '#ef4444', accent: '#111827' },
-  { id: 'amed', name: 'Amed SK', shortName: 'AMED', marketValue: 10.7, squadSize: 25, color: '#16a34a', accent: '#dc2626' },
-  { id: 'erzurumspor', name: 'Erzurumspor FK', shortName: 'ERZ', marketValue: 10.25, squadSize: 24, color: '#2563eb', accent: '#ffffff' },
-  { id: 'eyupspor', name: 'Eyüpspor', shortName: 'EYÜ', marketValue: 9.58, squadSize: 23, color: '#7c3aed', accent: '#facc15' },
+  { id: 'galatasaray', name: 'Galatasaray SK', shortName: 'GS', city: 'İstanbul', stadium: 'RAMS Park', marketValue: 299.5, squadSize: 33, color: '#f97316', accent: '#991b1b' },
+  { id: 'fenerbahce', name: 'Fenerbahçe SK', shortName: 'FB', city: 'İstanbul', stadium: 'Chobani Stadyumu Fenerbahçe Şükrü Saracoğlu Spor Kompleksi', marketValue: 278.45, squadSize: 44, color: '#facc15', accent: '#1d4ed8' },
+  { id: 'besiktas', name: 'Beşiktaş JK', shortName: 'BJK', city: 'İstanbul', stadium: 'Tüpraş Stadyumu', marketValue: 182.85, squadSize: 35, color: '#111827', accent: '#e5e7eb' },
+  { id: 'trabzonspor', name: 'Trabzonspor', shortName: 'TS', city: 'Trabzon', stadium: 'Papara Park', marketValue: 153, squadSize: 39, color: '#7f1d1d', accent: '#38bdf8' },
+  { id: 'basaksehir', name: 'İstanbul Başakşehir FK', shortName: 'IBFK', city: 'İstanbul', stadium: 'Başakşehir Fatih Terim Stadyumu', marketValue: 71.48, squadSize: 45, color: '#f97316', accent: '#1e40af' },
+  { id: 'goztepe', name: 'Göztepe', shortName: 'GÖZ', city: 'İzmir', stadium: 'Gürsel Aksel Stadyumu', marketValue: 66.1, squadSize: 28, color: '#ef4444', accent: '#facc15' },
+  { id: 'samsunspor', name: 'Samsunspor', shortName: 'SAM', city: 'Samsun', stadium: 'Samsun Yeni 19 Mayıs Stadyumu', marketValue: 56.75, squadSize: 38, color: '#dc2626', accent: '#ffffff' },
+  { id: 'rizespor', name: 'Çaykur Rizespor', shortName: 'RİZ', city: 'Rize', stadium: 'Çaykur Didi Stadyumu', marketValue: 42.25, squadSize: 30, color: '#16a34a', accent: '#1d4ed8' },
+  { id: 'alanyaspor', name: 'Corendon Alanyaspor', shortName: 'ALA', city: 'Antalya', stadium: 'GAIN Park Stadyumu', marketValue: 33.28, squadSize: 29, color: '#f97316', accent: '#16a34a' },
+  { id: 'konyaspor', name: 'Konyaspor', shortName: 'KON', city: 'Konya', stadium: 'MEDAŞ Konya Büyükşehir Stadyumu', marketValue: 28.6, squadSize: 25, color: '#15803d', accent: '#ffffff' },
+  { id: 'kasimpasa', name: 'Kasımpaşa', shortName: 'KAS', city: 'İstanbul', stadium: 'Recep Tayyip Erdoğan Stadyumu', marketValue: 23.3, squadSize: 36, color: '#2563eb', accent: '#ffffff' },
+  { id: 'kocaelispor', name: 'Kocaelispor', shortName: 'KOC', city: 'Kocaeli', stadium: 'Kocaeli Stadyumu', marketValue: 19.83, squadSize: 28, color: '#16a34a', accent: '#111827' },
+  { id: 'gaziantep', name: 'Gaziantep FK', shortName: 'GFK', city: 'Gaziantep', stadium: 'Gaziantep Stadyumu', marketValue: 17.98, squadSize: 23, color: '#dc2626', accent: '#111827' },
+  { id: 'corum', name: 'Çorum FK', shortName: 'ÇOR', city: 'Çorum', stadium: 'Çorum Şehir Stadyumu', marketValue: 16.53, squadSize: 33, color: '#dc2626', accent: '#111827' },
+  { id: 'genclerbirligi', name: 'Gençlerbirliği SK', shortName: 'GEN', city: 'Ankara', stadium: 'Eryaman Stadyumu', marketValue: 14, squadSize: 23, color: '#ef4444', accent: '#111827' },
+  { id: 'amed', name: 'Amed SK', shortName: 'AMED', city: 'Diyarbakır', stadium: 'Diyarbakır Stadyumu', marketValue: 10.7, squadSize: 25, color: '#16a34a', accent: '#dc2626' },
+  { id: 'erzurumspor', name: 'Erzurumspor FK', shortName: 'ERZ', city: 'Erzurum', stadium: 'Erzurum Kazım Karabekir Stadyumu', marketValue: 10.25, squadSize: 24, color: '#2563eb', accent: '#ffffff' },
+  { id: 'eyupspor', name: 'Eyüpspor', shortName: 'EYÜ', city: 'İstanbul', stadium: 'Recep Tayyip Erdoğan Stadyumu', marketValue: 9.58, squadSize: 23, color: '#7c3aed', accent: '#facc15' },
 ];
 
 const weekOnePairs: Array<[string, string]> = [
@@ -160,7 +177,7 @@ function simulate(selectedId: string, choices: Record<string, Choice>) {
   fixtures.forEach((match) => {
     const home = rows.get(match.home)!;
     const away = rows.get(match.away)!;
-    const key = `${match.week}-${match.home}-${match.away}`;
+    const key = fixtureKey(match);
     const seeded = random(`${selectedId}-${key}-${choices[key] ?? 'auto'}`);
     let result: 'home' | 'draw' | 'away';
 
@@ -212,14 +229,47 @@ function simulate(selectedId: string, choices: Record<string, Choice>) {
 }
 
 export default function Home() {
+  const [phase, setPhase] = useState<Phase>('select');
   const [selectedId, setSelectedId] = useState(teams[0].id);
   const [choices, setChoices] = useState<Record<string, Choice>>({});
+  const [simWeek, setSimWeek] = useState(1);
   const fixtures = useMemo(createFixtures, []);
   const selectedTeam = teams.find((team) => team.id === selectedId)!;
   const selectedFixtures = fixtures.filter((match) => match.home === selectedId || match.away === selectedId);
+  const firstHalf = selectedFixtures.filter((match) => match.week <= 17);
+  const secondHalf = selectedFixtures.filter((match) => match.week > 17);
   const table = useMemo(() => simulate(selectedId, choices), [selectedId, choices]);
   const selectedRow = table.find((row) => row.team.id === selectedId)!;
   const choiceCount = selectedFixtures.filter((match) => choices[fixtureKey(match)]).length;
+  const simHighlights = useMemo(() => createHighlights(fixtures), [fixtures]);
+
+  useEffect(() => {
+    if (phase !== 'simulating') return undefined;
+
+    setSimWeek(1);
+    const startedAt = Date.now();
+    const interval = window.setInterval(() => {
+      const elapsed = Date.now() - startedAt;
+      setSimWeek(Math.min(34, Math.max(1, Math.ceil((elapsed / 10000) * 34))));
+    }, 180);
+    const timeout = window.setTimeout(() => {
+      window.clearInterval(interval);
+      setSimWeek(34);
+      setPhase('table');
+    }, 10000);
+
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(timeout);
+    };
+  }, [phase]);
+
+  function pickTeam(teamId: string) {
+    setSelectedId(teamId);
+    setChoices({});
+    setPhase('fixtures');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function setChoice(match: Fixture, choice: Choice) {
     setChoices((current) => ({ ...current, [fixtureKey(match)]: choice }));
@@ -227,6 +277,11 @@ export default function Home() {
 
   function resetChoices() {
     setChoices({});
+  }
+
+  function startSimulation() {
+    setPhase('simulating');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function downloadImage() {
@@ -280,158 +335,255 @@ export default function Home() {
         await navigator.share({ title: 'Süper Lig Simülasyonu', text });
         return;
       } catch {
-        // Fall through to WhatsApp URL when native sharing is cancelled or unavailable.
+        // WhatsApp URL is used when native sharing is cancelled or unavailable.
       }
     }
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f7fb] text-slate-950">
-      <section className="relative overflow-hidden bg-[#0f172a] text-white">
-        <div className="absolute inset-0 opacity-25" style={{ background: `linear-gradient(135deg, ${selectedTeam.color}, ${selectedTeam.accent})` }} />
-        <div className="relative mx-auto grid min-h-[430px] max-w-7xl gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-10">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm text-white/85">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" />
-              2026/27 sezon modu
-            </div>
-            <div>
-              <h1 className="max-w-2xl text-4xl font-black leading-[1.02] sm:text-6xl">
-                Süper Lig Simülasyon Oyunu
-              </h1>
-              <p className="mt-4 max-w-xl text-base leading-7 text-slate-200 sm:text-lg">
-                Takımını seç, fikstürde maç maç tahmin gir, kalan ligi güç eğrisiyle oynat ve arkadaşlarına paylaşılabilir bir tablo çıkar.
-              </p>
-            </div>
-            <div className="grid max-w-xl grid-cols-3 gap-3">
-              <Metric label="Güç" value={`${powerFor(selectedTeam)}`} />
-              <Metric label="Değer" value={`€${selectedTeam.marketValue}M`} />
-              <Metric label="Kadro" value={`${selectedTeam.squadSize}`} />
-            </div>
-          </div>
-          <div className="rounded-lg border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm text-slate-300">Seçili takım</p>
-                <h2 className="text-2xl font-bold">{selectedTeam.name}</h2>
-              </div>
-              <div className="grid h-16 w-16 place-items-center rounded-lg text-xl font-black" style={{ background: selectedTeam.color, color: selectedTeam.accent }}>
-                {selectedTeam.shortName}
-              </div>
-            </div>
-            <div className="grid max-h-[260px] grid-cols-2 gap-2 overflow-auto pr-1 sm:grid-cols-3">
-              {teams.map((team) => (
-                <button
-                  key={team.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(team.id);
-                    setChoices({});
-                  }}
-                  className={`team-button ${team.id === selectedId ? 'is-active' : ''}`}
-                  aria-pressed={team.id === selectedId}
-                >
-                  <span className="team-dot" style={{ background: team.color, borderColor: team.accent }} />
-                  <span>{team.shortName}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+    <main className="min-h-screen bg-[#f4f6fb] text-slate-950">
+      <header className="app-header">
+        <div>
+          <p className="eyebrow">Süper Lig 2026/27</p>
+          <h1>Simülasyon Oyunu</h1>
         </div>
-      </section>
+        <div className="stepper" aria-label="Oyun adımları">
+          <span className={phase === 'select' ? 'active' : ''}>Takım</span>
+          <span className={phase === 'fixtures' ? 'active' : ''}>Fikstür</span>
+          <span className={phase === 'simulating' ? 'active' : ''}>Simülasyon</span>
+          <span className={phase === 'table' ? 'active' : ''}>Tablo</span>
+        </div>
+      </header>
 
-      <section className="mx-auto grid max-w-7xl gap-6 px-5 py-6 sm:px-8 lg:grid-cols-[1fr_440px]">
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      {phase === 'select' && (
+        <section className="screen selection-screen">
+          <div className="screen-title">
             <div>
-              <h2 className="text-2xl font-black">Fikstür Tahmini</h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Galibiyet 3, beraberlik 1, yenilgi 0 puan. Boş kalan maçları simülasyon tamamlar.
-              </p>
+              <p className="eyebrow">1. adım</p>
+              <h2>Takımını Seç</h2>
             </div>
+            <p>18 takım, 3 sütun ve 6 satır. Karttan bir takım seçince fikstür tahminine geçilir.</p>
+          </div>
+
+          <div className="team-card-grid">
+            {teams.map((team) => (
+              <button key={team.id} type="button" className="club-card" onClick={() => pickTeam(team.id)}>
+                <div className="club-card-top">
+                  <span className="color-pair" aria-hidden="true">
+                    <span style={{ background: team.color }} />
+                    <span style={{ background: team.accent }} />
+                  </span>
+                  <strong>{team.name}</strong>
+                </div>
+                <div className="club-place">
+                  <MapPin size={16} aria-hidden="true" />
+                  <span>{team.city}</span>
+                </div>
+                <div className="stadium-line">
+                  <ShieldCheck size={16} aria-hidden="true" />
+                  <span>{team.stadium}</span>
+                </div>
+                <div className="club-stats">
+                  <span>
+                    <Banknote size={17} aria-hidden="true" />
+                    €{team.marketValue}M
+                  </span>
+                  <span>
+                    <UsersRound size={17} aria-hidden="true" />
+                    {team.squadSize} oyuncu
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {phase === 'fixtures' && (
+        <section className="screen fixture-screen">
+          <div className="screen-title">
+            <div>
+              <button type="button" className="text-button" onClick={() => setPhase('select')}>
+                <ArrowLeft size={17} aria-hidden="true" />
+                Takım seçimine dön
+              </button>
+              <h2>{selectedTeam.name} Fikstürü</h2>
+            </div>
+            <div className="selected-chip">
+              <span className="color-pair small" aria-hidden="true">
+                <span style={{ background: selectedTeam.color }} />
+                <span style={{ background: selectedTeam.accent }} />
+              </span>
+              {choiceCount}/34 tahmin
+            </div>
+          </div>
+
+          <div className="fixture-layout">
+            <FixtureHalf title="İlk Yarı" matches={firstHalf} selectedId={selectedId} choices={choices} onPick={setChoice} />
+            <FixtureHalf title="İkinci Yarı" matches={secondHalf} selectedId={selectedId} choices={choices} onPick={setChoice} />
+          </div>
+
+          <div className="fixture-actions">
             <button type="button" className="secondary-button" onClick={resetChoices}>
-              Sıfırla
+              <RotateCcw size={18} aria-hidden="true" />
+              Tahminleri sıfırla
+            </button>
+            <button type="button" className="primary-button wide" onClick={startSimulation}>
+              Tahminleri kaydet ve simülasyonu başlat
+              <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
+        </section>
+      )}
 
-          <div className="fixture-list">
-            {selectedFixtures.map((match) => {
-              const isHome = match.home === selectedId;
-              const opponent = teams.find((team) => team.id === (isHome ? match.away : match.home))!;
-              const chosen = choices[fixtureKey(match)];
-              return (
-                <article className="fixture-row" key={fixtureKey(match)}>
-                  <div className="fixture-meta">
-                    <span>{match.week}. Hafta</span>
-                    <strong>{isHome ? 'İç saha' : 'Deplasman'} · {opponent.name}</strong>
-                  </div>
-                  <div className="result-switch" role="group" aria-label={`${opponent.name} sonucu`}>
-                    <button type="button" className={chosen === 'win' ? 'picked' : ''} onClick={() => setChoice(match, 'win')}>G</button>
-                    <button type="button" className={chosen === 'draw' ? 'picked' : ''} onClick={() => setChoice(match, 'draw')}>B</button>
-                    <button type="button" className={chosen === 'loss' ? 'picked' : ''} onClick={() => setChoice(match, 'loss')}>Y</button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-
-        <aside className="space-y-5">
-          <div className="panel">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold text-slate-500">Simülasyon sonucu</p>
-                <h2 className="mt-1 text-3xl font-black">{selectedRow.rank}. sıra</h2>
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-slate-500">Tahmin girilen</p>
-                <p className="text-2xl font-black">{choiceCount}/34</p>
-              </div>
+      {phase === 'simulating' && (
+        <section className="screen simulation-screen">
+          <div className="simulation-card">
+            <p className="eyebrow">Simülasyon çalışıyor</p>
+            <h2>34 hafta oynanıyor</h2>
+            <div className="week-progress">
+              <div className="week-progress-bar" style={{ width: `${(simWeek / 34) * 100}%` }} />
             </div>
-            <div className="mt-5 grid grid-cols-3 gap-3">
-              <Metric label="Puan" value={`${selectedRow.points}`} quiet />
-              <Metric label="Averaj" value={`${selectedRow.goalsFor - selectedRow.goalsAgainst}`} quiet />
-              <Metric label="Seri" value={`${selectedRow.wins}-${selectedRow.draws}-${selectedRow.losses}`} quiet />
+            <div className="week-counter">
+              <span>{simWeek}. hafta</span>
+              <strong>{selectedTeam.name}</strong>
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <button type="button" className="primary-button" onClick={downloadImage}>PNG indir</button>
-              <button type="button" className="primary-button alt" onClick={shareWhatsApp}>WhatsApp</button>
-            </div>
-          </div>
-
-          <div className="panel table-panel" id="league-table">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xl font-black">Lig Tablosu</h2>
-              <span className="text-xs font-semibold text-slate-500">O-G-B-M-P</span>
-            </div>
-            <div className="table-list">
-              {table.map((row) => (
-                <div className={`table-row ${row.team.id === selectedId ? 'selected' : ''}`} key={row.team.id}>
-                  <span className="rank">{row.rank}</span>
-                  <span className="club-mark" style={{ background: row.team.color, borderColor: row.team.accent }} />
-                  <span className="club-name">{row.team.name}</span>
-                  <span className="record">{row.played}-{row.wins}-{row.draws}-{row.losses}</span>
-                  <strong>{row.points}</strong>
+            <div className="live-feed" aria-live="polite">
+              {simHighlights.slice(Math.max(0, simWeek - 5), simWeek).map((item) => (
+                <div className="feed-row" key={item.week}>
+                  <span>{item.week}. Hafta</span>
+                  <strong>{item.text}</strong>
                 </div>
               ))}
             </div>
           </div>
+        </section>
+      )}
 
+      {phase === 'table' && (
+        <section className="screen table-screen">
+          <div className="screen-title">
+            <div>
+              <p className="eyebrow">Final tablo</p>
+              <h2>{selectedTeam.name}: {selectedRow.rank}. sıra, {selectedRow.points} puan</h2>
+            </div>
+            <div className="table-actions">
+              <button type="button" className="secondary-button" onClick={() => setPhase('fixtures')}>
+                <ArrowLeft size={18} aria-hidden="true" />
+                Tahminlere dön
+              </button>
+              <button type="button" className="primary-button" onClick={downloadImage}>
+                <Download size={18} aria-hidden="true" />
+                PNG indir
+              </button>
+              <button type="button" className="primary-button green" onClick={shareWhatsApp}>
+                <Share2 size={18} aria-hidden="true" />
+                WhatsApp
+              </button>
+            </div>
+          </div>
+
+          <div className="league-table">
+            <div className="league-head">
+              <span>#</span>
+              <span>Takım</span>
+              <span>O</span>
+              <span>G</span>
+              <span>B</span>
+              <span>M</span>
+              <span>Av</span>
+              <span>P</span>
+            </div>
+            {table.map((row) => (
+              <div className={`league-row ${row.team.id === selectedId ? 'selected' : ''}`} key={row.team.id}>
+                <span className="rank">{row.rank}</span>
+                <span className="league-club">
+                  <span className="club-mark" style={{ background: row.team.color, borderColor: row.team.accent }} />
+                  {row.team.name}
+                </span>
+                <span>{row.played}</span>
+                <span>{row.wins}</span>
+                <span>{row.draws}</span>
+                <span>{row.losses}</span>
+                <span>{row.goalsFor - row.goalsAgainst}</span>
+                <strong>{row.points}</strong>
+              </div>
+            ))}
+          </div>
           <p className="source-note">{sourceNote}</p>
-        </aside>
-      </section>
+        </section>
+      )}
     </main>
   );
 }
 
-function Metric({ label, value, quiet = false }: { label: string; value: string; quiet?: boolean }) {
+function FixtureHalf({
+  title,
+  matches,
+  selectedId,
+  choices,
+  onPick,
+}: {
+  title: string;
+  matches: Fixture[];
+  selectedId: string;
+  choices: Record<string, Choice>;
+  onPick: (match: Fixture, choice: Choice) => void;
+}) {
   return (
-    <div className={quiet ? 'metric quiet' : 'metric'}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
+    <section className="fixture-half">
+      <h3>{title}</h3>
+      <div className="fixture-list">
+        {matches.map((match) => {
+          const isHome = match.home === selectedId;
+          const opponent = teams.find((team) => team.id === (isHome ? match.away : match.home))!;
+          const chosen = choices[fixtureKey(match)];
+          const VenueIcon = isHome ? HomeIcon : PlaneTakeoff;
+
+          return (
+            <article className="fixture-row" key={fixtureKey(match)}>
+              <div className="fixture-meta">
+                <span>{match.week}. Hafta</span>
+                <strong>
+                  <VenueIcon size={18} aria-hidden="true" />
+                  {opponent.name}
+                </strong>
+              </div>
+              <div className="result-switch" role="group" aria-label={`${opponent.name} sonucu`}>
+                <ResultButton active={chosen === 'win'} label="Galibiyet" points="3 Puan" onClick={() => onPick(match, 'win')} />
+                <ResultButton active={chosen === 'draw'} label="Beraberlik" points="1 Puan" onClick={() => onPick(match, 'draw')} />
+                <ResultButton active={chosen === 'loss'} label="Mağlubiyet" points="0 Puan" onClick={() => onPick(match, 'loss')} />
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
+}
+
+function ResultButton({ active, label, points, onClick }: { active: boolean; label: string; points: string; onClick: () => void }) {
+  return (
+    <button type="button" className={active ? 'picked' : ''} onClick={onClick}>
+      <span>{label}</span>
+      <small>{points}</small>
+    </button>
+  );
+}
+
+function createHighlights(fixtures: Fixture[]) {
+  return Array.from({ length: 34 }, (_, index) => {
+    const week = index + 1;
+    const matches = fixtures.filter((match) => match.week === week);
+    const match = matches[index % Math.max(matches.length, 1)];
+    const home = teams.find((team) => team.id === match.home)!;
+    const away = teams.find((team) => team.id === match.away)!;
+    return {
+      week,
+      text: `${home.shortName} - ${away.shortName} maçı tamamlandı, tablo yeniden hesaplanıyor`,
+    };
+  });
 }
 
 function fixtureKey(match: Fixture) {
