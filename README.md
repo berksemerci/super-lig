@@ -1,13 +1,21 @@
-# Süper Lig 2026/27 Simülasyon Oyunu
+<p align="center">
+  <img src="docs/super-lig-mark.svg" width="96" height="96" alt="Süper Lig Simülasyon Oyunu ikonu">
+</p>
 
-[![GitHub commit etkinliği](https://img.shields.io/github/last-commit/berksemerci/super-lig?label=Son%20commit)](https://github.com/berksemerci/super-lig/commits/main/)
-[![GitHub yıldızları](https://img.shields.io/github/stars/berksemerci/super-lig?style=flat&label=Y%C4%B1ld%C4%B1z)](https://github.com/berksemerci/super-lig/stargazers)
-![Node.js 22.13+](https://img.shields.io/badge/Node.js-22.13%2B-339933?logo=nodedotjs&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
-![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
-![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+<h1 align="center">Süper Lig 2026/27 Simülasyon Oyunu</h1>
+
+<p align="center">Takımını seç, 34 haftayı tahmin et ve sezonu simüle et.</p>
+
+<p align="center">
+  <a href="https://github.com/berksemerci/super-lig/commits/main/"><img src="https://img.shields.io/github/last-commit/berksemerci/super-lig?label=Son%20commit" alt="GitHub commit etkinliği"></a>
+  <a href="https://github.com/berksemerci/super-lig/stargazers"><img src="https://img.shields.io/github/stars/berksemerci/super-lig?style=flat&amp;label=Y%C4%B1ld%C4%B1z" alt="GitHub yıldızları"></a>
+  <img src="https://img.shields.io/badge/Node.js-22.13%2B-339933?logo=nodedotjs&amp;logoColor=white" alt="Node.js 22.13+">
+  <img src="https://img.shields.io/badge/React-19-149ECA?logo=react&amp;logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript 5">
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&amp;logoColor=white" alt="Vite 8">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&amp;logoColor=white" alt="Tailwind CSS 4">
+</p>
 
 Bir Süper Lig takımı seç, 34 haftalık fikstür için tahminlerini yap ve 2026/27 sezonunun sonunda takımının nerede bitireceğini gör. Seçtiğin takımın galibiyet, beraberlik ve mağlubiyetleri tahminlerine göre belirlenir. Maç skorları ve diğer karşılaşmalar simüle edilir.
 
